@@ -1,9 +1,9 @@
 <?php
 /**
 * @package		lib_rjuser
-* @copyright	Copyright (C) 2022-2024 RJCreations. All rights reserved.
+* @copyright	Copyright (C) 2022-2026 RJCreations. All rights reserved.
 * @license		GNU General Public License version 3 or later; see LICENSE.txt
-* @since		1.3.1
+* @since		1.3.7
 */
 defined('JPATH_BASE') or die;
 
@@ -88,7 +88,7 @@ var GMKBff = (function() {
 		return implode("\n", $html);
 	}
 
-	public function filter ($value, $group = null, Registry $input = null)
+	public function filter ($value, $group = null, ?Registry $input = null)
 	{
         // Get the field filter type.
         $filter = (string) $this->element['filter'];
