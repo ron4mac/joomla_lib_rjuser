@@ -1,13 +1,14 @@
 <?php
 /**
 * @package		lib_rjuser
-* @copyright	Copyright (C) 2022-2025 RJCreations. All rights reserved.
+* @copyright	Copyright (C) 2022-2026 RJCreations. All rights reserved.
 * @license		GNU General Public License version 3 or later; see LICENSE.txt
-* @since		1.3.6
+* @since		1.3.8
 */
 namespace RJCreations\Library;
 
 use Joomla\CMS\Factory;
+use Joomla\Filesystem\Folder;
 use Joomla\Database\DatabaseDriver;
 use Joomla\CMS\Application\ApplicationHelper;
 
@@ -26,6 +27,14 @@ abstract class RJUserCom
 	public static function shout ()
 	{
 		echo 'READ ANY GOOD BOOKS LATELY?';
+	}
+
+
+	public static function deleteStorageInstance ($guid, $mnuid, $cmp=null)
+	{
+		if (!$cmp) $cmp = ApplicationHelper::getComponentName();
+		$ftd = JPATH_SITE.'/'.self::getStorageBase().'/'.$guid.'/'.$cmp.'_'.$mnuid;
+		Folder::delete($ftd);
 	}
 
 
@@ -219,7 +228,7 @@ abstract class RJUserCom
 		try {
 			$db->setQuery($q);
 			$db->execute();
-		} catch (Exception $e) {
+		} catch (\Throwable $e) {
 			return $e->getMessage();
 		}
 	}
