@@ -48,7 +48,7 @@ abstract class RJUserCom
 			$menuid = $mid;
 		} else {
 			$params = $app->getParams();
-			$menuid = $app->getInput->getInt('Itemid', 0);
+			$menuid = $app->getInput()->getInt('Itemid', 0);
 		}	//echo'<pre>';var_dump($mid,$params);echo'</pre>';
 		if (!$menuid) throw new \Exception('NOT ALLOWED: missing menu ID', 400);
 		$user = $app->getIdentity();
