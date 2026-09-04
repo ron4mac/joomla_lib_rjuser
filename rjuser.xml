@@ -3,13 +3,13 @@
     <name>RJUser Library</name>
     <libraryname>rjuser</libraryname>
     <author>Ron Crans</author>
-    <creationDate>January 2026</creationDate>
+    <creationDate>September 2026</creationDate>
     <copyright>Copyright (C) 2022-2026 RJCreations. All rights reserved.</copyright>
     <license>GNU General Public License version 3 or later; see LICENSE.txt</license>
     <authorEmail>ron@rjconline.net</authorEmail>
     <authorUrl>rjconline.net</authorUrl>
-    <version>1.3.8</version>
-    <updater jver="[4-5]\.[0-9]" pver="7.0" />
+    <version>1.4.0</version>
+    <updater jver="[4-6]\.[0-9]" pver="8.0" />
     <description>A library to support my user centric components</description>
     <namespace path="src">RJCreations\Library</namespace>
     <scriptfile>script.php</scriptfile>

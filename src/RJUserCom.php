@@ -3,7 +3,7 @@
 * @package		lib_rjuser
 * @copyright	Copyright (C) 2022-2026 RJCreations. All rights reserved.
 * @license		GNU General Public License version 3 or later; see LICENSE.txt
-* @since		1.3.8
+* @since		1.4.0
 */
 namespace RJCreations\Library;
 
@@ -14,13 +14,13 @@ use Joomla\CMS\Application\ApplicationHelper;
 
 abstract class RJUserCom
 {
-	protected static $siteMenu = null;
-	protected static $instObj = null;
+	protected static $siteMenu;
+	protected static $instObj;
 
 	// sanity check for components needing certain requirement
 	public static function Igaa ()
 	{
-		return 4;
+		return 5;
 	}
 
 
@@ -48,7 +48,7 @@ abstract class RJUserCom
 			$menuid = $mid;
 		} else {
 			$params = $app->getParams();
-			$menuid = $app->input->getInt('Itemid', 0);
+			$menuid = $app->getInput->getInt('Itemid', 0);
 		}	//echo'<pre>';var_dump($mid,$params);echo'</pre>';
 		if (!$menuid) throw new \Exception('NOT ALLOWED: missing menu ID', 400);
 		$user = $app->getIdentity();
@@ -111,20 +111,12 @@ abstract class RJUserCom
 		if (!$cmp) $cmp = ApplicationHelper::getComponentName();
 		$cmp_ = $cmp.'_';
 		$cmpl = strlen($cmp_);
-		switch ($which) {
-			case 'a':
-				$char1 = '*';
-				break;
-			case 'u':
-				$char1 = '@';
-				break;
-			case 'g':
-				$char1 = '_';
-				break;
-			default:
-				$char1 = '@_';
-				break;
-		}
+		$char1 = match ($which) {
+			'a' => '*',
+			'u' => '@',
+			'g' => '_',
+			default => '@_',
+		};
 		$dpath = JPATH_SITE.'/'.self::getStorageBase().'/';
 		if (is_dir($dpath) && ($dh = opendir($dpath))) {
 			if (!self::$siteMenu) {
@@ -132,13 +124,13 @@ abstract class RJUserCom
 			}
 			while (($file = readdir($dh)) !== false) {
 				if ($file[0]=='.') continue;
-				if ($char1=='*' || strpos($char1, $file[0]) !== false) {
+				if ($char1 === '*' || str_contains($char1, $file[0])) {
 					if (!is_dir($dpath.$file)) continue;
 					foreach (glob($dpath.$file.'/'.$cmp.'*') as $mid) {
 						$dir = basename($mid);
 						if ($dir==$cmp) {
 							$mnut = 'OLD STORAGE LOCATION SCHEMA';
-						} elseif (substr($dir,0,$cmpl)==$cmp_) {
+						} elseif (substr($dir,0,$cmpl) === $cmp_) {
 							$mnu = (int)substr($dir,$cmpl);			//echo'<xmp>';var_dump(self::$siteMenu->getItem($mnu));echo'</xmp>';
 							$mob = self::$siteMenu->getItem($mnu);
 							$mnut = ($mob ? $mob->title : '??')." ({$mnu})";
@@ -223,7 +215,7 @@ abstract class RJUserCom
 		return $db;
 	}
 
-	private static function dbnofail ($db, $q)
+	private static function dbnofail ($db, string $q): ?string
 	{
 		try {
 			$db->setQuery($q);
@@ -238,32 +230,30 @@ abstract class RJUserCom
 
 class RJUserInstanceObject	// SO
 {
-	protected $perms;
 	public $type, $menuid, $uid, $path;
 	public const CAN_CREA = 1;
 	public const CAN_EDIT = 2;
 	public const CAN_DELE = 4;
 
-	public function __construct ($type, $menuid, $uid, $path, $perms)
+	public function __construct ($type, $menuid, $uid, $path, protected $perms)
 	{
 		$this->type = $type;
 		$this->menuid = $menuid;
 		$this->uid = $uid;
 		$this->path = $path;
-		$this->perms = $perms;
 	}
 
-	public function canCreate ()
+	public function canCreate (): int
 	{
 		return ($this->perms & self::CAN_CREA);
 	}
 
-	public function canEdit ()
+	public function canEdit (): int
 	{
 		return ($this->perms & self::CAN_EDIT);
 	}
 
-	public function canDelete ()
+	public function canDelete (): int
 	{
 		return ($this->perms & self::CAN_DELE);
 	}

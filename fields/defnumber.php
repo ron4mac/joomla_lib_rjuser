@@ -1,11 +1,13 @@
 <?php
 /**
 * @package		lib_rjuser
-* @copyright	Copyright (C) 2022-2024 RJCreations. All rights reserved.
+* @copyright	Copyright (C) 2022-2026 RJCreations. All rights reserved.
 * @license		GNU General Public License version 3 or later; see LICENSE.txt
-* @since		1.3.1
+* @since		1.4.0
 */
 defined('JPATH_BASE') or die;
+
+/** FOR LEGACY COMPATIBILITY **/
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -72,7 +74,7 @@ var DEFNff = (() => {
 	}
 
 	// get a component option value
-	private function compoptv ($opt, $def)
+	private function compoptv (string $opt, int $def): int
 	{
 		static $opts = null;
 		if (!$opts) {

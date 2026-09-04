@@ -3,9 +3,11 @@
 * @package		lib_rjuser
 * @copyright	Copyright (C) 2022-2026 RJCreations. All rights reserved.
 * @license		GNU General Public License version 3 or later; see LICENSE.txt
-* @since		1.3.7
+* @since		1.4.0
 */
 defined('JPATH_BASE') or die;
+
+/** FOR LEGACY COMPATIBILITY **/
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -18,9 +20,6 @@ class JFormFieldGmkbValue extends Joomla\CMS\Form\FormField
 
 	protected function getInput ()
 	{
-		$allowEdit = ((string) $this->element['edit'] == 'true') ? true : false;
-		$allowClear = ((string) $this->element['clear'] != 'false') ? true : false;
-
 		// create the component default display
 		list($cdv,$cdm) = $this->num2gmkv($this->element['compdef']);
 		$mc = ['KB','MB','GB'];
@@ -93,15 +92,15 @@ var GMKBff = (function() {
         // Get the field filter type.
         $filter = (string) $this->element['filter'];
         if (!$filter) return $value;
-        if ($filter=='zeronull') {
+        if ($filter === 'zeronull') {
 			$v = (int)$value;
-			if ($v==0) $v = null;//	var_dump([$v,$value,$filter]); jexit();
+			if ($v === 0) return null;//	var_dump([$v,$value,$filter]); jexit();
 			return $v;
         }
         return $value;
 	}
 
-	private function num2gmkv ($num)
+	private function num2gmkv ($num): array
 	{
 		$parts = explode('/', $num);
 		if (isset($parts[1])) {
@@ -112,14 +111,14 @@ var GMKBff = (function() {
 
 		$sizm = 0;
 		if ($num) {
-			if ($num % 1073741824 == 0) {
+			if ($num % 1073741824 === 0) {
 				$sizm = 2;
-				$num = $num >> 30;
-			} elseif ($num % 1048576 == 0) {
+				$num >>= 30;
+			} elseif ($num % 1048576 === 0) {
 				$sizm = 1;
-				$num = $num >> 20;
+				$num >>= 20;
 			} else {
-				$num = $num >> 10;
+				$num >>= 10;
 			}
 		} else {
 			$num = '';
@@ -128,7 +127,7 @@ var GMKBff = (function() {
 	}
 
 	// get a component option value
-	private function compoptv ($opt, $def)
+	private function compoptv (string $opt, int $def): int
 	{
 		static $opts = null;
 		if (!$opts) {
