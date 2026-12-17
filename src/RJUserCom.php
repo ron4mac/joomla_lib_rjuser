@@ -3,7 +3,7 @@
 * @package		lib_rjuser
 * @copyright	Copyright (C) 2022-2026 RJCreations. All rights reserved.
 * @license		GNU General Public License version 3 or later; see LICENSE.txt
-* @since		1.4.0
+* @since		1.4.2
 */
 namespace RJCreations\Library;
 
@@ -11,6 +11,7 @@ use Joomla\CMS\Factory;
 use Joomla\Filesystem\Folder;
 use Joomla\Database\DatabaseDriver;
 use Joomla\CMS\Application\ApplicationHelper;
+use Joomla\Event\Event;
 
 abstract class RJUserCom
 {
@@ -84,8 +85,16 @@ abstract class RJUserCom
 
 	public static function getStorageBase ()
 	{
-		$results = Factory::getApplication()->triggerEvent('onRjuserDatapath');
-		$sb = trim($results[0] ?? '');
+		$evtobj = (object)['base'=>'userstor'];
+		$dispatcher = Factory::getApplication()->getDispatcher();
+		$event = new Event('onRjuserDatapathD', ['subject' => $evtobj, 'default'=> 'userstor']);
+		$dispatcher->dispatch('onRjuserDatapathD', $event);
+		$sb = $event->getArgument('base', null);
+		if ($sb === null) {
+			// fallback to legacy
+			$results = Factory::getApplication()->triggerEvent('onRjuserDatapath');
+			$sb = trim($results[0] ?? '');
+		}
 		return ($sb ?: 'userstor');
 	}
 
